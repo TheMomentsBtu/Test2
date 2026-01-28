@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>THE MOMENTS STUDIO | Catalog</title>
+
+<style>
+/* 保持原有高级黑金风格 */
+:root{--gold:#D4AF37;--dark:#121212;--gray:#222;--error:#ff4d4d;--disabled:#444;}
+@keyframes pageReveal { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInCard { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+body{ margin:0;font-family:"PingFang SC",Arial,sans-serif;background:#000;color:#fff;overflow-x:hidden; animation: pageReveal 0.8s ease-out; padding-bottom: 80px;}
+header{text-align:center;padding:30px 20px 10px}
+.logo{width:150px;margin-bottom:10px}
+.sub{font-size:11px;letter-spacing:3px;color:#777; text-transform: uppercase;}
+.step-container { max-width: 480px; margin: 20px auto 40px; display: flex; justify-content: space-between; padding: 0 30px; position: relative; }
+.step-container::before { content: ""; position: absolute; top: 15px; left: 40px; right: 40px; height: 2px; background: #333; z-index: 1; }
+.step-line-active { content: ""; position: absolute; top: 15px; left: 40px; width: 0%; height: 2px; background: var(--gold); z-index: 2; transition: .5s ease; }
+.step-dot { width: 30px; height: 30px; background: #333; border-radius: 50%; z-index: 3; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #777; transition: .3s; position: relative; }
+.step-dot.active { background: var(--gold); color: #000; transform: scale(1.1); }
+.step-label { position: absolute; top: 38px; font-size: 10px; white-space: nowrap; color: #555; left: 50%; transform: translateX(-50%); text-align: center; line-height: 1.3; }
+.step-dot.active .step-label { color: var(--gold); }
+.nav-tabs{ display:flex;justify-content:center;gap:12px;padding:16px; background:rgba(0,0,0,.9);position:sticky;top:0;z-index:10;flex-wrap: wrap; border-bottom: 1px solid #222; }
+.nav-item{ font-size:12px;color:#777;cursor:pointer;padding-bottom:6px; position:relative;transition:.3s;text-align: center; line-height: 1.2; }
+.nav-item.active{ color:var(--gold);font-weight:bold; transform: scale(1.05); }
+.nav-item.active::after{ content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold) }
+.container{max-width:480px;margin:0 auto;padding:0 20px}
+.form-step { display: none; }
+.form-step.active { display: block; animation: fadeInCard 0.5s ease-out; }
+.product-card{background:var(--dark);border-radius:20px;overflow:hidden;border:1px solid #222; transition: opacity 0.3s;}
+.product-card.switching { opacity: 0.5; transform: scale(0.98); }
+.image-wrap{background:#0a0a0a;min-height:360px; overflow: hidden; position: relative;}
+#mainImg{width:100%;object-fit:cover; transition: opacity 0.4s ease-in-out, transform 0.6s;}
+#mainImg.fade-out { opacity: 0.6; transform: scale(1.02); }
+.stock-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: bold; letter-spacing: 2px; border: 4px solid #fff; z-index: 5; }
+.info{padding:20px;text-align:center}
+#title{font-size:18px;color:var(--gold);margin-bottom:15px; font-family: "Didot", "Times New Roman", serif;} 
+#price{font-size:24px; margin-bottom:5px; font-weight: bold; color: #fff;}
+#desc{font-size:13px;color:#aaa;line-height:1.6;white-space:pre-line; margin-bottom: 15px;}
+.size-options, .color-options, .ampm-options { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.btn-opt { padding:10px 14px; border-radius:8px; border:1px solid #333; cursor:pointer; font-size:12px; color:#aaa; background:#000; transition:.3s; }
+.btn-opt.active { border-color:var(--gold); color:var(--gold); background:rgba(212,175,55,.1); }
+.sold-out-mode .addon-section { opacity: 0.3; pointer-events: none; filter: grayscale(100%); }
+.sold-out-mode .next-btn { background: var(--disabled); color: #888; cursor: not-allowed; transform: none !important; }
+.thumbs{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.thumbs img{width:56px;height:56px;border-radius:8px;opacity:.5;cursor:pointer;object-fit:cover; border:1px solid #333; transition: .3s;}
+.thumbs img.active{opacity:1;border:2px solid var(--gold); transform: scale(1.1);}
+.section{margin-top:20px;background:var(--dark);border-radius:20px;padding:20px;border:1px solid #222}
+.section h3{margin:0 0 15px;font-size:15px;color:var(--gold);text-align:center; font-family: "Didot", serif;}
+.form-group{margin-bottom:18px; position: relative;}
+label{display:block;font-size:11px;color:#888;margin-bottom:6px}
+input,textarea, select{width:100%;padding:14px;border-radius:10px;border:1px solid #333;background:#000;color:#fff;box-sizing:border-box; outline: none; transition: 0.3s; font-size: 14px;}
+
+/* AUTOCOMPLETE STYLE - GRAB STYLE */
+.autocomplete-items {
+  position: absolute; border: 1px solid #333; border-top: none; z-index: 99;
+  top: 100%; left: 0; right: 0; border-radius: 0 0 10px 10px; overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.8);
+}
+.autocomplete-item {
+  padding: 12px 15px; cursor: pointer; background-color: #1a1a1a; border-bottom: 1px solid #2a2a2a;
+  display: flex; flex-direction: column;
+}
+.autocomplete-item:hover { background-color: #252525; }
+.autocomplete-main { font-size: 13px; color: #fff; font-weight: bold; }
+.autocomplete-sub { font-size: 10px; color: #888; margin-top: 2px; }
+.autocomplete-zone { font-size: 10px; color: var(--gold); position: absolute; right: 10px; top: 15px; border: 1px solid var(--gold); padding: 2px 5px; border-radius: 4px; }
+
+#adminPanel { position: fixed; bottom: 0; left: 0; width: 100%; height: 85vh; background: #1a1a1a; border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 2000; padding: 20px; box-sizing: border-box; display: none; flex-direction: column; box-shadow: 0 -5px 40px rgba(0,0,0,1); transition: transform 0.3s; }
+#adminPanel.show { display: flex; }
+.admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px;}
+.admin-content { flex: 1; overflow-y: auto; padding-bottom: 60px; }
+.admin-section { border: 1px solid #333; padding: 10px; margin-bottom: 15px; border-radius: 8px; background: #000; }
+.admin-row { margin-bottom: 10px; }
+.admin-label { font-size: 10px; color: var(--gold); margin-bottom: 4px; display: block; }
+.admin-input { background: #111; border: 1px solid #444; padding: 8px; width: 100%; color: #fff; font-size: 12px; margin-bottom: 5px; }
+.save-float-btn { position: absolute; bottom: 20px; left: 20px; right: 20px; background: var(--gold); color: #000; padding: 15px; text-align: center; border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 2001; }
+input.error, textarea.error, select.error { border: 1.5px solid var(--error) !important; background: rgba(255, 77, 77, 0.05); }
+.error-msg { color: var(--error); font-size: 11px; margin-top: 5px; display: none; }
+input.error + .error-msg, textarea.error + .error-msg, select.error + .error-msg, .form-group.error .error-msg { display: block; }
+.note-box { background: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 10px; padding: 15px; margin-bottom: 20px; font-size: 12px; color: #ccc; line-height: 1.5; }
+.note-title { color: var(--gold); font-weight: bold; margin-bottom: 5px; display: block; font-size: 13px; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); width: 20px; height: 20px; cursor: pointer; }
+.qr-container { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-top: 15px; }
+.qr-item { width: 100%; max-width: 280px; } 
+.qr { width: 100%; border-radius: 12px; border: 1px solid #444; display: block;}
+.btn-group { display:flex; gap:10px; margin-top:25px; }
+.next-btn, .prev-btn, .submit-btn { flex:1; padding:16px; border:none; border-radius:12px; font-weight:bold; cursor:pointer; transition: transform 0.1s ease, background 0.3s; font-size: 14px; }
+.next-btn, .submit-btn { background:var(--gold); color:#000; }
+.prev-btn { background:#333; color:#fff; }
+.next-btn:active, .prev-btn:active, .submit-btn:active { transform: scale(0.96); opacity: 0.9; }
+.addon-item { display:flex; align-items:center; justify-content:space-between; padding:12px; border:1px solid #333; border-radius:10px; margin-top:10px; cursor:pointer; transition:.3s; background: #050505;}
+.addon-item.selected { border-color:var(--gold); background:rgba(212,175,55,0.1); }
+.addon-check { width:20px; height:20px; border:1px solid #555; border-radius:50%; margin-right:10px; display:flex; align-items:center; justify-content:center; }
+.addon-item.selected .addon-check::after { content:""; width:10px; height:10px; background:var(--gold); border-radius:50%; }
+#successOverlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:1000; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; animation: fadeIn .5s ease; backdrop-filter: blur(5px); }
+.loading-circle { width: 50px; height: 50px; border: 3px solid #333; border-top: 3px solid var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+@keyframes spin { to {transform: rotate(360deg)} }
+footer{text-align:center;padding:40px;font-size:10px;color:#444}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="https://res.cloudinary.com/dgklpb1dw/image/upload/v1769163443/IMG_0018_btspv2.jpg" class="logo" onclick="tapLogo()">
+  <div class="sub" id="pageSubTitle"></div>
+</header>
+
+<div class="step-container">
+  <div class="step-line-active" id="stepLine"></div>
+  <div class="step-dot active" id="dot1">1<div class="step-label">Select<br>选择</div></div>
+  <div class="step-dot" id="dot2">2<div class="step-label">Details<br>资料</div></div>
+  <div class="step-dot" id="dot3">3<div class="step-label">Payment<br>付款</div></div>
+  <div class="step-dot" id="dot4">4<div class="step-label">Done<br>完成</div></div>
+</div>
+
+<div class="container">
+  <div class="form-step active" id="step1">
+    <div class="nav-tabs" id="tabs"></div>
+    <div class="product-card" id="productCard">
+      <div class="image-wrap">
+          <img id="mainImg"/>
+          <div class="stock-overlay" id="stockOverlay">SOLD OUT</div>
+      </div>
+      <div class="info">
+        <div id="title"></div>
+        <div class="size-wrap"><label>Size 尺寸</label><div class="size-options" id="sizeOptions"></div></div>
+        <div class="color-wrap"><label>Flower Color 花束颜色</label><div class="color-options" id="colorOptions"></div></div>
+        <div id="addonSection" class="addon-section" style="margin:20px 0; text-align:left; border-top:1px solid #222; padding-top:15px; transition: 0.3s;">
+            <label style="margin-bottom:8px">Add-on Special 加购 (Optional 可选)</label>
+            <div class="addon-item" onclick="toggleAddon(this)">
+                <div style="display:flex;align-items:center"><div class="addon-check"></div><span>Ferrero Rocher (5pcs)</span></div>
+                <span style="color:var(--gold)">+RM 20</span>
+            </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid #222; margin-top:15px; padding-top:15px;">
+            <div style="text-align:left"><div style="font-size:11px; color:#777">Total Price 总价</div><div id="price">RM 0</div></div>
+            <div id="desc" style="display:none"></div>
+        </div>
+        <div id="confirm" style="font-size:11px; text-align:left; color:#888; margin-top:5px; line-height:1.4"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </div>
+    <button class="next-btn" id="s1NextBtn" style="margin-top:20px; width:100%" onclick="goToStep(2)">Next: Details 下一步</button>
+  </div>
+
+  <div class="form-step" id="step2">
+    <div class="section">
+      <h3>Order Details 订单信息</h3>
+      <div style="display:flex; gap:10px; margin-bottom:25px;">
+        <button id="pBtn" class="btn-opt active" style="flex:1" onclick="toggleMode('pickup')">Self Pickup 自取</button>
+        <button id="dBtn" class="btn-opt" style="flex:1" onclick="toggleMode('delivery')">Delivery 配送</button>
+      </div>
+      <div id="pickupForm">
+        <div class="form-group"><label>Name 姓名</label><input id="pName" placeholder="Recipient's Name"><div class="error-msg">请输入姓名</div></div>
+        <div class="form-group"><label>Phone 电话</label><input id="pPhone" type="tel" placeholder="Min 9 digits (e.g. 01xxxxxxxxx)"><div class="error-msg">格式错误 Invalid phone</div></div>
+        <div class="form-group"><label>Date 日期</label><input id="pDate" type="date"><div class="error-msg">日期无效 Invalid Date</div></div>
+        <div class="form-group" id="pTimeGroup">
+          <label>Time 取花时间 (10am-6pm)</label>
+          <div style="display:flex; gap:10px;">
+            <input id="pTime" placeholder="e.g. 2:30" style="flex:1" inputmode="decimal">
+            <div class="ampm-options"><div class="btn-opt active" id="btnAM" onclick="setAmPm('AM')">AM</div><div class="btn-opt" id="btnPM" onclick="setAmPm('PM')">PM</div></div>
+          </div>
+          <div class="error-msg" id="pTimeError">请输入有效时间 (10am-6pm)</div>
+        </div>
+        <div class="form-group"><label>Message 贺卡内容</label><textarea id="pMsg" placeholder="Write your wishes here..."></textarea></div>
+      </div>
+      <div id="deliveryForm" style="display:none">
+        <div class="note-box"><span class="note-title">⚠️ IMPORTANT 注意</span><span id="deliveryNoteText"></span></div>
+        <div class="form-group">
+          <label>Delivery Area 配送区域 (Bintulu)</label>
+          <select id="dZone" disabled style="opacity:0.8; background:#111">
+              <option value="" disabled selected>Auto-calculated based on address below</option>
+              <option value="5">Zone A (RM5)</option>
+              <option value="12">Zone B (RM12)</option>
+              <option value="18">Zone C (RM18)</option>
+              <option value="28">Zone D (RM28)</option>
+              <option value="40">Zone E (RM40)</option>
+              <option value="100">Zone F (RM100)</option>
+          </select>
+        </div>
+        <div class="form-group" style="position:relative">
+          <label>Address / Search Shop & Taman</label>
+          <input id="dAddressSearch" placeholder="Type shop name, taman, or area (e.g. 'The Moments' or 'Medan')..." autocomplete="off">
+          <textarea id="dAddress" placeholder="Full Address..." style="display:none"></textarea>
+          <div style="font-size:10px; color:#666; margin-top:4px">Start typing to search Bintulu locations...</div>
+          <div class="error-msg">Please select a valid location</div>
+        </div>
+        <div class="form-group"><label>Buyer Name 购买者姓名</label><input id="dBuyer" placeholder="Your Name"><div class="error-msg">请输入购买者姓名</div></div>
+        <div class="form-group"><label>Buyer Phone 购买者电话</label><input id="dBuyerPhone" type="tel" placeholder="Min 9 digits"><div class="error-msg">格式错误 Invalid phone</div></div>
+        <div class="form-group"><label>Receiver Name 收件人姓名</label><input id="dReceiver" placeholder="Receiver Name"><div class="error-msg">请输入收件人姓名</div></div>
+        <div class="form-group"><label>Receiver Phone 收件人电话</label><input id="dReceiverPhone" type="tel" placeholder="Min 9 digits"><div class="error-msg">格式错误 Invalid phone</div></div>
+        <div class="form-group"><label>Date 日期</label><input id="dDate" type="date"><div class="error-msg">日期无效 Invalid Date</div></div>
+        <div class="form-group"><label>Message 贺卡内容</label><textarea id="dMsg" placeholder="Write your wishes here..."></textarea></div>
+      </div>
+      <div class="btn-group"><button class="prev-btn" onclick="goToStep(1)">Back 返回</button><button class="next-btn" onclick="validateStep2()">Next 下一步</button></div>
+    </div>
+  </div>
+
+  <div class="form-step" id="step3">
+    <div class="section">
+      <h3>Payment & Confirmation 付款与确认</h3>
+      <div style="background:#1a1a1a; padding:15px; border-radius:10px; margin-bottom:20px; font-size:13px; color:#ccc; line-height:1.8">
+          <div style="display:flex;justify-content:space-between; border-bottom:1px solid #333; padding-bottom:10px; margin-bottom:10px"><span id="summItem">Flower</span><span id="summPrice">RM 0</span></div>
+          <div id="summDeliveryRow" style="display:flex;justify-content:space-between; display:none;"><span>Delivery Fee 运费</span><span id="summDelivery">RM 0</span></div>
+          <div id="summAddonRow" style="display:flex;justify-content:space-between; display:none;"><span>Add-on 加购</span><span style="color:var(--gold)">+RM 20</span></div>
+          <div style="display:flex;justify-content:space-between; font-weight:bold; font-size:16px; color:#fff; margin-top:10px"><span>Total 总计</span><span id="summTotal" style="color:var(--gold)">RM 0</span></div>
+      </div>
+      <p style="font-size:12px; color:#aaa; text-align:center;">请长按保存二维码支付并截图保存凭证</p>
+      <div style="text-align:center; margin:15px 0;">
+        <div style="font-size:14px; margin-bottom:15px; color:var(--gold); font-weight:bold;">CIMB | 8009764292 | THE MOMENTS <button onclick="copyBank()" style="font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid #555;background:#222;color:#fff;cursor:pointer;margin-left:5px">COPY</button></div>
+        <div class="qr-container">
+          <div class="qr-item"><img class="qr" src="https://res.cloudinary.com/dgklpb1dw/image/upload/v1769163446/IMG_3343_f9h0ef.jpg"><div style="font-size: 11px; margin-top:5px; color:#777">DuitNow</div></div>
+          <div class="qr-item"><img class="qr" src="https://res.cloudinary.com/dgklpb1dw/image/upload/v1769163444/9ea6cc66-c495-409b-8bb3-a8231f605f07_uhtii4.jpg"><div style="font-size: 11px; margin-top:5px; color:#777">TNG eWallet</div></div>
+        </div>
+      </div>
+      <div class="btn-group"><button class="prev-btn" onclick="goToStep(2)">Back 返回</button><button class="submit-btn" onclick="handleFinish()">WhatsApp Ordering 下单</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="adminPanel">
+    <div class="admin-header"><h3 style="color:var(--gold); margin:0">BOSS PANEL</h3><button onclick="closeAdmin()" style="background:#333; color:#fff; border:none; padding:5px 10px; border-radius:5px">Close</button></div>
+    <div class="admin-content" id="adminContent"></div>
+    <div class="save-float-btn" onclick="saveAdminChanges()">💾 SAVE & DOWNLOAD</div>
+</div>
+<div id="successOverlay"><div class="loading-circle"></div><h2 style="color:var(--gold); margin:0;">🎉 订单已准备好!</h2><p style="color:#777; font-size:14px; margin-top:10px;">正在为您打开 WhatsApp...</p></div>
+<footer>© THE MOMENTS STUDIO<button style="position:fixed;bottom:0;right:0;width:50px;height:50px;opacity:0;" onclick="tapLogo()"></button></footer>
+
+<script>
+// === SUPER DATABASE ===
+let db = {
+  config: { subTitle: "Catalog of Valentine’s Day", deliveryNote: "Due to high demand on Feb 14, specific delivery times cannot be selected. Deliveries will be between 10am - 6pm.\n情人节订单无法指定时间，将在 10am - 6pm 间送达。" },
+  groups: {
+    rose: { cn: "玫瑰与绣球", en: "Rose & Hydrangea", imgs: ["https://res.cloudinary.com/dgklpb1dw/image/upload/v1769084800/IMG_2542_gwqdqs.jpg","https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081252/quality_restoration_20260122171818453_rqyul6.jpg"], colors: ["AsShown"], sizes: { standard: { price: 288, stock: true, desc: "1 Hydrangea with 9± roses\n*Due to varying rose sizes, the number may vary slightly.\n*由于玫瑰大小不一，数量不定。" } } },
+    cone: { cn: "甜筒花束", en: "Cone Bouquet", imgs: ["https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081251/ai_repair_20260122184433528_x1s2zf.jpg","https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081250/ai_repair_20260122184326419_jtx5y2.jpg"], imgColors: [["White","Pink"],["Red","White"]], sizes: { standard: { price: 188, stock: true, desc: "10± roses\n*Due to varying rose sizes, the number may vary slightly.\n*由于玫瑰大小不一，数量不定。" } } },
+    round: { cn: "圆形花束", en: "Round Bouquet", imgs: ["https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081252/quality_restoration_20260122172806564_tlskk4.jpg","https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081250/ai_repair_20260122184402424_ufv69a.jpg"], imgColors: [["Red","Pink"],["Red","Pink"]], sizes: { standard: { price: 288, stock: true, desc: "15± roses\n*Due to varying rose sizes, the number may vary slightly.\n*由于玫瑰大小不一，数量不定。" } } },
+    giant: { cn: "巨型尖角", en: "Giant Spiky", imgs: ["https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081250/ai_repair_20260122184557243_gulldg.jpg","https://res.cloudinary.com/dgklpb1dw/image/upload/v1769081250/ai_repair_20260122185341581_mvosrq.jpg"], colors: ["AsShown"], sizes: { M: { price: 488, stock: true, desc: "19 roses" }, L: { price: 828, stock: true, desc: "33 roses" }, XL: { price: 1600, stock: true, desc: "66 roses" }, XXL: { price: 2300, stock: true, desc: "99 roses" } } }
+  },
+  // POI DB (Bintulu Ge-tou-she Edition)
+  locations: [
+      "the moments:5:The Moments Studio, No. 256, Parkcity Commerce Square, 97000 Bintulu",
+      "spring:5:The Spring Bintulu, Jalan Tun Razak, 97000 Bintulu",
+      "parkcity mall:5:Parkcity Mall, Jalan Tun Ahmad Zaidi, 97000 Bintulu",
+      "new world:5:New World Suites, Parkcity Commerce Square, 97000 Bintulu",
+      "brew73:5:Brew73 Gastropub, Bintulu Sentral, 97000 Bintulu",
+      "coffee code:5:The Coffee Code, Bintulu Sentral, 97000 Bintulu",
+      "mcdonalds town:5:McDonald's, Bintulu Town, 97000 Bintulu",
+      "kfc town:5:KFC, Jalan Masjid, 97000 Bintulu",
+      "pizza hut town:5:Pizza Hut, Jalan Tun Razak, 97000 Bintulu",
+      "sushi zanmai:5:Sushi Zanmai, The Spring Bintulu, 97000 Bintulu",
+      "hokkaido:5:Hokkaido Baked Cheese Tart, The Spring Bintulu, 97000 Bintulu",
+      "tealive spring:5:Tealive, The Spring Bintulu, 97000 Bintulu",
+      "sharetea:5:Sharetea, Bintulu Sentral, 97000 Bintulu",
+      "black whale:5:Black Whale, Bintulu Sentral, 97000 Bintulu",
+      "coupc:5:CoupC Coffee, Bintulu Sentral, 97000 Bintulu",
+      "bintulu kitchen:5:Bintulu Kitchen, Berjaya Commercial Centre, 97000 Bintulu",
+      "parkcity garden:5:Parkcity Garden Inn, Jalan Tun Ahmad Zaidi, 97000 Bintulu",
+      "wiwo:5:Wiwo Hotel, Bintulu Sentral, 97000 Bintulu",
+      "101 hotel:5:101 Hotel, Bintulu Sentral, 97000 Bintulu",
+      "jc mark:5:JC Mark Hotel, Bintulu Sentral, 97000 Bintulu",
+      "riverfront hotel:5:Riverfront Hotel, Old Town, 97000 Bintulu",
+      "margherita:5:Margherita Plaza Hotel, Jalan Tun Razak, 97000 Bintulu",
+      "maybank:5:Maybank Bintulu, Jalan Keppel, 97000 Bintulu",
+      "public bank:5:Public Bank, Berjaya Commercial Centre, 97000 Bintulu",
+      "rhb:5:RHB Bank, Jalan Tun Razak, 97000 Bintulu",
+      "cimb town:5:CIMB Bank, Jalan Masjid, 97000 Bintulu",
+      "hong leong:5:Hong Leong Bank, Berjaya Commercial Centre, 97000 Bintulu",
+      "ambank:5:AmBank, Berjaya Commercial Centre, 97000 Bintulu",
+      "wisma bintulu:5:Wisma Bintulu (BDA), Jalan Tanjung Batu, 97000 Bintulu",
+      "pantai:5:Pantai Tanjung Batu, 97000 Bintulu",
+      "taman sri dagang:5:Taman Sri Dagang, 97000 Bintulu",
+      
+      "farley:12:Farley Supermarket, Medan Jaya, 97000 Bintulu",
+      "sing kwong:12:Sing Kwong Supermarket, Medan Raya, 97000 Bintulu",
+      "mds medan:12:MDS Mart, Medan Jaya, 97000 Bintulu",
+      "medan mall:12:Medan Mall, Jalan Tun Razak, 97000 Bintulu",
+      "watson medan:12:Watsons, Medan Jaya, 97000 Bintulu",
+      "guardian medan:12:Guardian, Medan Jaya, 97000 Bintulu",
+      "mcdonalds medan:12:McDonald's Drive Thru, Medan Jaya, 97000 Bintulu",
+      "kfc medan:12:KFC, Medan Jaya, 97000 Bintulu",
+      "sugarbun medan:12:SugarBun, Medan Jaya, 97000 Bintulu",
+      "scr medan:12:SCR, Medan Jaya, 97000 Bintulu",
+      "pizza hut medan:12:Pizza Hut, Medan Jaya, 97000 Bintulu",
+      "sri bayu:12:Restoran Sri Bayu, Medan Jaya, 97000 Bintulu",
+      "sedap malam:12:Restoran Sedap Malam, Medan Jaya, 97000 Bintulu",
+      "poliklinik bintulu:12:Poliklinik Bintulu (Klinik Kesihatan), Jalan Tun Razak, 97000 Bintulu",
+      "pmg medan:12:PMG Medical Clinic, Medan Jaya, 97000 Bintulu",
+      "klinik medisinar:12:Klinik Medisinar, Medan Jaya, 97000 Bintulu",
+      "klinik wong:12:Klinik Dr. Wong, Medan Jaya, 97000 Bintulu",
+      "dental:12:Klinik Pergigian Bintulu, Jalan Tun Razak, 97000 Bintulu",
+      "library:12:Perpustakaan Awam BDA, Jalan Tun Razak, 97000 Bintulu",
+      "jkr:12:JKR Bintulu, Jalan Tun Razak, 97000 Bintulu",
+      "bomba:12:Balai Bomba Bintulu, Jalan Tun Razak, 97000 Bintulu",
+      "taman tinggi:12:Taman Tinggi, 97000 Bintulu",
+      "li hua:12:Taman Li Hua, 97000 Bintulu",
+      "assyakirin:12:Kampung Assyakirin, 97000 Bintulu",
+      "taman jati:12:Taman Jati, Jalan Tun Razak, 97000 Bintulu",
+      "taman siong boon:12:Taman Siong Boon, Jalan Tun Razak, 97000 Bintulu",
+      "taman bintulu jaya:12:Taman Bintulu Jaya (TBJ), 97000 Bintulu",
+      "taman kemena sutera:12:Taman Kemena Sutera, 97000 Bintulu",
+      
+      "boulevard:18:Boulevard Shopping Mall Bintulu, 97000 Bintulu",
+      "times square:18:Bintulu Times Square, Jalan Tun Hussein Onn, 97000 Bintulu",
+      "junction 5:18:Junction 5 Commercial Centre, 97000 Bintulu",
+      "mr diy j5:18:MR.DIY, Junction 5, 97000 Bintulu",
+      "urban coffee:18:Urban Coffee, Bintulu Times Square, 97000 Bintulu",
+      "yoyo:18:Yoyo Cafe, Bintulu Times Square, 97000 Bintulu",
+      "tealive j5:18:Tealive, Junction 5, 97000 Bintulu",
+      "sugarbun j5:18:SugarBun, Junction 5, 97000 Bintulu",
+      "scr j5:18:SCR, Junction 5, 97000 Bintulu",
+      "peace garden:18:Peace Garden Seafood, Taman Bamboo, 97000 Bintulu",
+      "general hospital:18:Hospital Bintulu (General), Jalan Nyabau, 97000 Bintulu",
+      "hospital nyabau:18:Hospital Bintulu, Jalan Nyabau, 97000 Bintulu",
+      "pmg j5:18:PMG Pharmacy/Clinic, Junction 5, 97000 Bintulu",
+      "smk baru:18:SMK Baru Bintulu, Jalan Sibiew, 97000 Bintulu",
+      "sjk sebiew:18:SJK (C) Sebiew Chinese, 97000 Bintulu",
+      "ing liing:18:Ing Liing Residence, Jalan Sibiyu, 97000 Bintulu",
+      "kemunting:18:Taman Kemunting, Jalan Sibiyu, 97000 Bintulu",
+      "bandar jaya:18:Taman Bandar Jaya, Jalan Sibiyu, 97000 Bintulu",
+      "pearl garden:18:Pearl Garden, Jalan Sibiyu, 97000 Bintulu",
+      "gem park:18:Gem Park, Jalan Sibiyu, 97000 Bintulu",
+      "joy park:18:Joy Park, Jalan Sibiyu, 97000 Bintulu",
+      "star garden:18:Star Garden, Jalan Tun Hussein Onn, 97000 Bintulu",
+      "happy garden:18:Happy Garden, Jalan Tun Hussein Onn, 97000 Bintulu",
+      "jade garden:18:Jade Garden, Jalan Tun Hussein Onn, 97000 Bintulu",
+      "taman bamboo:18:Taman Bamboo, Junction 5, 97000 Bintulu",
+      "taman rumbia:18:Taman Rumbia, Junction 5, 97000 Bintulu",
+      "taman summerville:18:Taman Summerville, Junction 5, 97000 Bintulu",
+      
+      "parragon:28:Parragon Street Mall, Kidurong, 97000 Bintulu",
+      "fairfield:28:Fairfield by Marriott, Bintulu Paragon, 97000 Bintulu",
+      "oldtown:28:OldTown White Coffee, Paragon, 97000 Bintulu",
+      "columbia:28:Columbia Asia Hospital, Jalan Tan Sri Ikhwan, 97000 Bintulu",
+      "klinik kidurong:28:Klinik Kesihatan Kidurong, 97000 Bintulu",
+      "mlng:28:PETRONAS LNG Complex, Tanjung Kidurong, 97000 Bintulu",
+      "shell mds:28:Shell MDS Malaysia, Tanjung Kidurong, 97000 Bintulu",
+      "abf:28:ASEAN Bintulu Fertilizer (ABF), Tanjung Kidurong, 97000 Bintulu",
+      "bintulu port:28:Bintulu Port Authority, Tanjung Kidurong, 97000 Bintulu",
+      "murphy:28:Murphy Oil / PTTEP, Kidurong, 97000 Bintulu",
+      "kidurong club:28:Kidurong Club (KRC), 97000 Bintulu",
+      "kidurong heights:28:Kidurong Heights, 97000 Bintulu",
+      "kidurong hill:28:Kidurong Hill, 97000 Bintulu",
+      "bda shahida:28:BDA Shahida, Kidurong, 97000 Bintulu",
+      "sungai plan:28:RPR Sungai Plan, 97000 Bintulu",
+      "1000 bed:28:1000 Bed Quarantine Centre, Kidurong, 97000 Bintulu",
+      
+      "airport:40:Bintulu Airport (BTU), 97000 Bintulu",
+      "upm:40:UPM Bintulu Campus, Jalan Nyabau, 97000 Bintulu",
+      "mrsm:40:MRSM Bintulu, Jalan Bintulu-Miri, 97000 Bintulu",
+      "vokasional:40:Kolej Vokasional Bintulu, 97000 Bintulu",
+      "jpj:40:JPJ Bintulu, Batu 5, 97000 Bintulu",
+      "puspakom:40:Puspakom Bintulu, Batu 6, 97000 Bintulu",
+      "jepak:40:Kampung Jepak, 97000 Bintulu",
+      
+      "press metal:100:Press Metal Bintulu, Samalaju Industrial Park, 97000 Bintulu",
+      "om materials:100:OM Materials (Sarawak), Samalaju, 97000 Bintulu",
+      "sime darby oils:100:Sime Darby Oils, Samalaju, 97000 Bintulu",
+      "samalaju resort:100:Samalaju Resort Hotel, 97000 Bintulu"
+  ]
+};
+
+const ADDON_PRICE = 20;
+const COLOR_LABELS={"White":"White 白色","Pink":"Pink 粉色","Red":"Red 红色","AsShown":"As Shown 如图"};
+
+// --- APP LOGIC ---
+let curStep=1, curGroup=null, curSize=null, curImg=null, curColor="AsShown", curAmPm="AM", isPickup=true;
+let isAddon=false, deliveryFee=0;
+
+function init() {
+  document.getElementById('pageSubTitle').innerText = db.config.subTitle;
+  document.getElementById('deliveryNoteText').innerHTML = db.config.deliveryNote.replace(/\n/g, '<br>');
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = ""; 
+  Object.keys(db.groups).forEach((k, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'nav-item' + (i===0?' active':'');
+    btn.innerHTML = `<div>${db.groups[k].cn}</div><div style="font-size:9px; opacity:0.6">${db.groups[k].en}</div>`;
+    btn.onclick = () => { if(btn.classList.contains('active')) return; document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active')); btn.classList.add('active'); const card = document.getElementById('productCard'); card.classList.add('switching'); setTimeout(() => { renderProduct(k); card.classList.remove('switching'); }, 200); };
+    tabs.appendChild(btn);
+  });
+  renderProduct(Object.keys(db.groups)[0]);
+  setupAutocomplete();
+}
+
+function renderProduct(key) {
+  curGroup = db.groups[key];
+  const keys = Object.keys(curGroup.sizes);
+  curSize = keys[0]; 
+  const sizeBox = document.getElementById('sizeOptions'); sizeBox.innerHTML = '';
+  keys.forEach(s => {
+    const sizeData = curGroup.sizes[s];
+    const b = document.createElement('div'); b.className = 'btn-opt' + (s===curSize?' active':'');
+    if(sizeData.stock === false) { b.innerText = s; b.style.opacity = "0.5"; } else { b.innerText = s; }
+    b.onclick = () => { curSize = s; document.querySelectorAll('.size-options .btn-opt').forEach(x=>x.classList.remove('active')); b.classList.add('active'); updateTotal(); };
+    sizeBox.appendChild(b);
+  });
+  const thumbBox = document.getElementById('thumbs'); thumbBox.innerHTML = '';
+  curGroup.imgs.forEach((src, i) => {
+    const img = document.createElement('img'); img.src = src;
+    if(i===0) { img.classList.add('active'); curImg = src; document.getElementById('mainImg').src = src; }
+    img.onclick = () => { document.querySelectorAll('.thumbs img').forEach(x=>x.classList.remove('active')); img.classList.add('active'); const main = document.getElementById('mainImg'); main.classList.add('fade-out'); setTimeout(() => { main.src = src; main.onload = () => main.classList.remove('fade-out'); }, 200); curImg = src; if(curGroup.imgColors) renderColors(curGroup.imgColors[i]); else renderColors(curGroup.colors); };
+    thumbBox.appendChild(img);
+  });
+  if(curGroup.imgColors) renderColors(curGroup.imgColors[0]); else renderColors(curGroup.colors);
+  updateTotal();
+}
+
+function renderColors(list) {
+  const box = document.getElementById('colorOptions'); box.innerHTML = ''; if(!list) return; curColor = list[0];
+  list.forEach(c => { const b = document.createElement('div'); b.className = 'btn-opt' + (c===curColor?' active':''); b.innerText = COLOR_LABELS[c] || c; b.onclick = () => { curColor = c; document.querySelectorAll('.color-options .btn-opt').forEach(x=>x.classList.remove('active')); b.classList.add('active'); updateTotal(); }; box.appendChild(b); });
+}
+
+function toggleAddon(el) { if(curGroup.sizes[curSize].stock === false) return; isAddon = !isAddon; el.classList.toggle('selected', isAddon); updateTotal(); }
+
+function updateTotal() {
+  const sizeData = curGroup.sizes[curSize];
+  const isSoldOut = sizeData.stock === false;
+  document.getElementById('stockOverlay').style.display = isSoldOut ? "flex" : "none";
+  const addonSec = document.getElementById('addonSection');
+  if(isSoldOut) { addonSec.classList.add('sold-out-mode'); if(isAddon) { isAddon = false; document.querySelector('.addon-item').classList.remove('selected'); } } else { addonSec.classList.remove('sold-out-mode'); }
+  const nextBtn = document.getElementById('s1NextBtn');
+  if(isSoldOut) { nextBtn.innerText = "Sold Out 已售罄"; nextBtn.classList.add('sold-out-mode'); nextBtn.disabled = true; } else { nextBtn.innerText = "Next: Details 下一步"; nextBtn.classList.remove('sold-out-mode'); nextBtn.disabled = false; }
+  const flowerPrice = sizeData.price;
+  let total = flowerPrice; if(isAddon) total += ADDON_PRICE; if(!isPickup) total += deliveryFee;
+  document.getElementById('title').innerText = curGroup.cn + " / " + curGroup.en; document.getElementById('price').innerText = "RM " + flowerPrice; document.getElementById('desc').innerText = sizeData.desc; document.getElementById('confirm').innerText = `Selected: ${curGroup.en} (${curSize}) - ${COLOR_LABELS[curColor]||curColor}`;
+  document.getElementById('summItem').innerText = `${curGroup.en} (${curSize})`; document.getElementById('summPrice').innerText = `RM ${flowerPrice}`; document.getElementById('summAddonRow').style.display = isAddon ? 'flex' : 'none';
+  const dRow = document.getElementById('summDeliveryRow'); if(!isPickup && deliveryFee > 0) { dRow.style.display = 'flex'; document.getElementById('summDelivery').innerText = `RM ${deliveryFee}`; } else { dRow.style.display = 'none'; }
+  document.getElementById('summTotal').innerText = `RM ${total}`;
+}
+
+function toggleMode(m) {
+  isPickup = (m === 'pickup'); document.getElementById('pBtn').classList.toggle('active', isPickup); document.getElementById('dBtn').classList.toggle('active', !isPickup); document.getElementById('pickupForm').style.display = isPickup ? 'block' : 'none'; document.getElementById('deliveryForm').style.display = isPickup ? 'none' : 'block';
+  if(isPickup) { deliveryFee = 0; document.getElementById('dZone').value = ""; document.getElementById('dAddressSearch').value = ""; } else { const v = document.getElementById('dZone').value; if(v) deliveryFee = parseInt(v); }
+  updateTotal();
+}
+
+document.getElementById('dZone').addEventListener('change', function() { deliveryFee = parseInt(this.value); updateTotal(); });
+
+// === AUTOCOMPLETE ENGINE ===
+function setupAutocomplete() {
+  const inp = document.getElementById("dAddressSearch");
+  const hiddenInp = document.getElementById("dAddress");
+  let currentFocus;
+
+  inp.addEventListener("input", function(e) {
+      let a, b, i, val = this.value;
+      closeAllLists();
+      if (!val) { return false; }
+      currentFocus = -1;
+      a = document.createElement("DIV");
+      a.setAttribute("id", this.id + "autocomplete-list");
+      a.setAttribute("class", "autocomplete-items");
+      this.parentNode.appendChild(a);
+
+      let count = 0;
+      // 1. Search in POI Database (db.locations)
+      if(db.locations) {
+          for (i = 0; i < db.locations.length; i++) {
+              let parts = db.locations[i].split(':');
+              let name = parts[0];
+              let price = parts[1];
+              let addr = parts[2];
+              if (name.toLowerCase().includes(val.toLowerCase()) || addr.toLowerCase().includes(val.toLowerCase())) {
+                  b = document.createElement("DIV");
+                  b.className = "autocomplete-item";
+                  b.innerHTML = `<span class="autocomplete-main">${name.toUpperCase()}</span><span class="autocomplete-sub">${addr}</span><span class="autocomplete-zone">Zone RM${price}</span>`;
+                  b.innerHTML += "<input type='hidden' value='" + addr + "' data-price='" + price + "'>";
+                  b.addEventListener("click", function(e) {
+                      inp.value = this.getElementsByTagName("input")[0].value;
+                      hiddenInp.value = this.getElementsByTagName("input")[0].value; // Sync to hidden for submission
+                      let p = this.getElementsByTagName("input")[0].getAttribute("data-price");
+                      selectZoneByPrice(p);
+                      closeAllLists();
+                  });
+                  a.appendChild(b);
+                  count++;
+                  if(count > 5) break; 
+              }
+          }
+      }
+  });
+
+  function selectZoneByPrice(p) {
+      const drop = document.getElementById('dZone');
+      drop.value = p;
+      deliveryFee = parseInt(p);
+      updateTotal();
+  }
+
+  function closeAllLists(elmnt) {
+      var x = document.getElementsByClassName("autocomplete-items");
+      for (var i = 0; i < x.length; i++) {
+          if (elmnt != x[i] && elmnt != inp) { x[i].parentNode.removeChild(x[i]); }
+      }
+  }
+  document.addEventListener("click", function (e) { closeAllLists(e.target); });
+}
+
+function copyBank() { navigator.clipboard.writeText("8009764292").then(() => { alert("Account Copied! 账号已复制"); }); }
+function setAmPm(v) { curAmPm = v; document.getElementById('btnAM').classList.toggle('active', v === 'AM'); document.getElementById('btnPM').classList.toggle('active', v === 'PM'); }
+function goToStep(s) { document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active')); document.getElementById('step' + s).classList.add('active'); curStep = s; updateStepBar(); window.scrollTo({top:0, behavior:'smooth'}); }
+function updateStepBar() { const line = document.getElementById('stepLine'); line.style.width = ((curStep - 1) / 3 * 100) + "%"; for(let i=1; i<=4; i++) { document.getElementById('dot'+i).classList.toggle('active', i <= curStep); } }
+function validateTime(timeStr, ampm, dateStr) {
+  const errEl = document.getElementById('pTimeError'); if(!timeStr.trim()) return false; let [h, m] = timeStr.split(/[:.]/).map(Number); if(!m) m = 0; let h24 = h; if(ampm === 'PM' && h !== 12) h24 += 12; if(ampm === 'AM' && h === 12) h24 = 0; const timeVal = h24 * 60 + m;
+  if(timeVal < 600 || timeVal > 1080) { errEl.innerText = "取花时间范围：10:00 AM – 6:00 PM"; return false; }
+  if(dateStr) { const selectedDate = new Date(dateStr); const today = new Date(); if(selectedDate.setHours(0,0,0,0) === today.setHours(0,0,0,0)) { const nowMinutes = new Date().getHours() * 60 + new Date().getMinutes(); if(timeVal <= nowMinutes) { errEl.innerText = "时间已过 Time has passed"; return false; } } }
+  document.getElementById('pTime').value = h + ":" + (m<10?"0"+m:m); return true;
+}
+function validateStep2() {
+  let isValid = true; const today = new Date(); today.setHours(0,0,0,0); const check = (id, condition) => { const el = document.getElementById(id); if (!condition) { el.classList.add('error'); isValid = false; } else { el.classList.remove('error'); } };
+  if (isPickup) { check('pName', pName.value.trim().length > 0); check('pPhone', pPhone.value.replace(/\D/g,'').length >= 9); check('pDate', pDate.value && new Date(pDate.value) >= today); const timeValid = validateTime(pTime.value, curAmPm, pDate.value); const tGroup = document.getElementById('pTimeGroup'); if(!timeValid) { tGroup.classList.add('error'); document.getElementById('pTime').classList.add('error'); isValid = false; } else { tGroup.classList.remove('error'); document.getElementById('pTime').classList.remove('error'); } } else { check('dZone', dZone.value !== ""); check('dBuyer', dBuyer.value.trim().length > 0); check('dBuyerPhone', dBuyerPhone.value.replace(/\D/g,'').length >= 9); check('dReceiver', dReceiver.value.trim().length > 0); check('dReceiverPhone', dReceiverPhone.value.replace(/\D/g,'').length >= 9); 
+  // Address check now checks the VISIBLE input
+  check('dAddressSearch', dAddressSearch.value.trim().length > 3); check('dDate', dDate.value && new Date(dDate.value) >= today); }
+  if (isValid) goToStep(3);
+}
+function handleFinish() {
+  document.getElementById('successOverlay').style.display = 'flex'; curStep = 4; updateStepBar();
+  setTimeout(() => {
+    let msg = "";
+    // USE HIDDEN INPUT OR SEARCH INPUT FOR ADDRESS
+    let finalAddr = document.getElementById('dAddressSearch').value;
+    if(isPickup) { msg = `[Self Pickup]\n*Name:* ${pName.value}\n*Phone:* ${pPhone.value}\n*Date:* ${pDate.value}\n*Time:* ${pTime.value} ${curAmPm}\n*Msg:* ${pMsg.value}`; } 
+    else { const zoneText = dZone.options[dZone.selectedIndex].text; msg = `[Delivery - ${zoneText}]\n*Buyer:* ${dBuyer.value} (${dBuyerPhone.value})\n*Receiver:* ${dReceiver.value} (${dReceiverPhone.value})\n*Address:* ${finalAddr}\n*Date:* ${dDate.value}\n*Msg:* ${dMsg.value}`; }
+    let total = curGroup.sizes[curSize].price + (isAddon?ADDON_PRICE:0) + (!isPickup?deliveryFee:0);
+    let finalWA = `*NEW ORDER*\nItem: ${curGroup.en} (${curSize})\nColor: ${COLOR_LABELS[curColor]||curColor}\n`;
+    if(isAddon) finalWA += `Add-on: Ferrero Rocher (+RM20)\n`;
+    finalWA += `*Total: RM ${total}*\n\n${msg}`;
+    window.location.href = "https://wa.me/60132896161?text=" + encodeURIComponent(finalWA);
+  }, 2500);
+}
+let tapCount = 0; function tapLogo() { tapCount++; if(tapCount >= 10) { const pwd = prompt("Enter Password:"); if(pwd === "6522") { openAdmin(); } else { alert("Wrong Password"); } tapCount = 0; } }
+function openAdmin() {
+    const p = document.getElementById('adminPanel'); const c = document.getElementById('adminContent'); c.innerHTML = "";
+    const confSec = document.createElement('div'); confSec.className = "admin-section"; confSec.innerHTML = `<h4 style="color:#fff;margin:0 0 10px">Global Settings</h4><span class="admin-label">Page Subtitle</span><input class="admin-input" id="cfg_sub" value="${db.config.subTitle}"><span class="admin-label">Delivery Note</span><textarea class="admin-input" id="cfg_note" rows="3">${db.config.deliveryNote}</textarea>`; c.appendChild(confSec);
+    const locSec = document.createElement('div'); locSec.className = "admin-section"; const locText = db.locations ? db.locations.join('\n') : ""; locSec.innerHTML = `<h4 style="color:#fff;margin:0 0 10px">📍 Locations Database (Autocomplete)</h4><span class="admin-label" style="color:#777">Format: keyword:price:full_address</span><textarea class="admin-input" id="cfg_locs" rows="6" style="font-family:monospace">${locText}</textarea>`; c.appendChild(locSec);
+    const addBtn = document.createElement('button'); addBtn.innerText = "+ Add New Category"; addBtn.style.cssText = "width:100%; padding:10px; background:#333; color:#fff; border:1px dashed #555; margin-bottom:15px; border-radius:8px;"; addBtn.onclick = () => { const newKey = prompt("Enter new ID (e.g. tulip):"); if(newKey && !db.groups[newKey]) { db.groups[newKey] = { cn: "新分类", en: "New Category", imgs: ["https://placehold.co/600x600/121212/FFF.png?text=New+Img"], colors: ["AsShown"], sizes: { standard: { price: 100, stock: true, desc: "Desc here" } } }; openAdmin(); } }; c.appendChild(addBtn);
+    Object.keys(db.groups).forEach(gk => {
+        const g = db.groups[gk]; const sec = document.createElement('div'); sec.className = "admin-section"; let sizesHTML = "";
+        Object.keys(g.sizes).forEach(sk => { const s = g.sizes[sk]; sizesHTML += `<div style="display:flex; gap:5px; align-items:center; margin-top:5px; border-top:1px solid #222; padding-top:5px"><div style="flex:1"><span class="admin-label">${sk} Price</span><input class="admin-input" id="price_${gk}_${sk}" type="number" value="${s.price}"></div><div style="flex:1"><span class="admin-label">Stock</span><select class="admin-input" id="stock_${gk}_${sk}" style="background:${s.stock?'#004d00':'#4d0000'}"><option value="true" ${s.stock!==false?'selected':''}>In Stock</option><option value="false" ${s.stock===false?'selected':''}>Sold Out</option></select></div></div><span class="admin-label">Desc</span><textarea class="admin-input" id="desc_${gk}_${sk}" rows="2">${s.desc}</textarea>`; });
+        sec.innerHTML = `<h4 style="color:var(--gold);margin:0 0 5px">${gk.toUpperCase()}</h4><div style="display:flex; gap:5px"><input class="admin-input" id="cn_${gk}" value="${g.cn}"><input class="admin-input" id="en_${gk}" value="${g.en}"></div><span class="admin-label">Images (Comma separated)</span><textarea class="admin-input" id="imgs_${gk}" rows="2">${g.imgs.join(',')}</textarea>${sizesHTML}`; c.appendChild(sec);
+    });
+    p.classList.add('show');
+}
+function closeAdmin() { document.getElementById('adminPanel').classList.remove('show'); }
+function saveAdminChanges() {
+    db.config.subTitle = document.getElementById('cfg_sub').value; db.config.deliveryNote = document.getElementById('cfg_note').value;
+    const locVal = document.getElementById('cfg_locs').value; db.locations = locVal.split('\n').filter(l => l.trim() !== "");
+    Object.keys(db.groups).forEach(gk => { const g = db.groups[gk]; g.cn = document.getElementById(`cn_${gk}`).value; g.en = document.getElementById(`en_${gk}`).value; g.imgs = document.getElementById(`imgs_${gk}`).value.split(',').map(s=>s.trim()).filter(s=>s); Object.keys(g.sizes).forEach(sk => { const s = g.sizes[sk]; s.price = parseInt(document.getElementById(`price_${gk}_${sk}`).value); s.stock = document.getElementById(`stock_${gk}_${sk}`).value === "true"; s.desc = document.getElementById(`desc_${gk}_${sk}`).value; }); });
+    init(); closeAdmin(); alert("Saved! Downloading new file...");
+    const htmlContent = document.documentElement.outerHTML; const newDataString = `let db = ${JSON.stringify(db, null, 2)};`; const newHtml = htmlContent.replace(/let db = \{[\s\S]*?\};/, newDataString);
+    const blob = new Blob([newHtml], {type: "text/html"}); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "catalog_v7_autocomplete.html"; link.click();
+}
+init();
+</script>
+</body>
+</html>
